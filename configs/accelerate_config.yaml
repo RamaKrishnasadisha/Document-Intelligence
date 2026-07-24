@@ -1,0 +1,29 @@
+# Accelerate configuration for single T4 GPU training
+#
+# Usage:
+#   accelerate launch --config_file configs/accelerate_config.yaml scripts/run_train.py --config configs/default.yaml
+#
+# Key choices:
+#   - fp16: true   — T4 supports FP16 tensor cores but NOT BF16
+#   - NO distributed — single GPU only
+#   - NO DeepSpeed / FSDP — overkill for 1.5B LoRA
+
+compute_environment: LOCAL_MACHINE
+distributed_type: 'NO'
+mixed_precision: fp16
+fp16: true
+bf16: false
+deepspeed_config: {}
+fsdp_config: {}
+machine_rank: 0
+main_process_ip: null
+main_process_port: null
+main_training_function: main
+num_machines: 1
+num_processes: 1
+rdzv_backend: static
+same_network: true
+tpu_env: []
+tpu_use_cluster: false
+tpu_use_sudo: false
+use_cpu: false

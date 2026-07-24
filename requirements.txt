@@ -1,0 +1,83 @@
+# =============================================================================
+# requirements.txt — PEFT for Document Intelligence
+# Target: Qwen2.5-1.5B-Instruct + 4-bit QLoRA (NF4) on single T4 GPU
+# =============================================================================
+#
+# Python: >=3.10, <3.13  (3.11 recommended; 3.12 has spotty bitsandbytes wheels)
+# CUDA:   >=11.8, <=12.1  (12.1 recommended for best bitsandbytes wheel support)
+# GPU:    T4 (sm75), 16 GB VRAM, no BF16 tensor cores
+#
+# Install (CUDA 12.1):
+#   pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cu121
+#   pip install -r requirements.txt
+#
+# Install (CUDA 11.8):
+#   pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cu118
+#   pip install -r requirements.txt
+#
+# =============================================================================
+# 1. PyTorch — installed separately (see above), pinned here for reference
+# 2.2.x is the last series with guaranteed bitsandbytes 0.44 compatibility.
+# 2.3+ changed cuFFT linking and broke some non-Ampère 4-bit paths.
+# =============================================================================
+torch==2.2.2
+
+# =============================================================================
+# 2. Transformers
+# >=4.41.0  — needed for Qwen2 support in AutoModelForCausalLM
+# <4.46.0   — 4.46 changed StaticCache defaults, broke some 4-bit loading paths
+# 4.43.x to 4.45.x are the sweet spot.
+# =============================================================================
+transformers==4.45.2
+
+# =============================================================================
+# 3. Accelerate
+# >=0.28.0  — proper device_map handling for 4-bit models
+# <0.31.0   — 0.31+ changed PartialState init, test before upgrading
+# 0.29.x is well-tested with transformers 4.45.x.
+# =============================================================================
+accelerate==0.29.3
+
+# =============================================================================
+# 4. PEFT
+# >=0.10.0  — prepare_model_for_kbit_training with NF4 stability fixes
+# <0.13.0   — 0.13+ moves toward PEFTConfig v2, API surface changes
+# 0.11.x and 0.12.x are the stable range for QLoRA.
+# =============================================================================
+peft==0.12.0
+
+# =============================================================================
+# 5. bitsandbytes — THE critical dependency for QLoRA
+# >=0.43.0  — proper NF4 on non-Ampere GPUs (T4 is sm75, not sm80+)
+# <0.45.0   — 0.45 changed C extension loading; may break Windows native
+# 0.43.2 is the safest wheel for T4 + CUDA 12.1.
+#
+# ⚠ WINDOWS: bitsandbytes on PyPI does NOT ship pre-built CUDA 12.1 wheels
+# for Windows. Install the Windows wheel from jllllll's repo:
+#   pip install https://github.com/jllllll/bitsandbytes-windows-webui/releases/download/v0.44.0/bitsandbytes-0.44.0-py3-none-win_amd64.whl
+# Or use WSL2 (recommended — just `pip install bitsandbytes` works).
+# =============================================================================
+bitsandbytes==0.44.0
+
+# =============================================================================
+# 6. Datasets
+# >=2.19.0  — streaming + shard fixes for loading CORD
+# <3.0.0    — avoid any v3 API breakage
+# =============================================================================
+datasets==2.21.0
+
+# =============================================================================
+# 7. Tracking
+# =============================================================================
+wandb>=0.18.0,<1.0.0
+
+# =============================================================================
+# 8. Config
+# =============================================================================
+pyyaml>=6.0,<7.0
+
+# =============================================================================
+# 9. Utilities
+# =============================================================================
+safetensors>=0.4.0,<0.5.0       # Safe serialization for adapter checkpoints
+scipy>=1.12.0,<2.0.0             # Used by some bitsandbytes ops
